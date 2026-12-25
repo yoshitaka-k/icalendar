@@ -1,24 +1,11 @@
 use std::fs::File;
 use std::io::{BufRead, BufReader};
 use std::path::PathBuf;
-
-/// ブロックの始まり
-const BEGIN: &str = "BEGIN:";
-/// ブロックの終わり
-const END: &str = "END:";
-/// イベントブロックの名前（BEGIN:VEVENT 〜 END:VEVENT）
-const VEVENT: &str = "VEVENT";
-/// アラームブロックの名前（BEGIN:VALARM 〜 END:VALARM）
-const VALARM: &str = "VALARM";
-
-// イベント
-
-/// 開始
-const DTSTART: &str = "DTSTART";
-/// 終了
-const DTEND: &str = "DTEND";
-/// タイトル
-const SUMMARY: &str = "SUMMARY";
+use crate::{
+    BEGIN, END,
+    VEVENT, VALARM,
+    DTSTART, DTEND, SUMMARY,
+};
 
 /// イベント構造体
 #[derive(Debug, Clone)]
