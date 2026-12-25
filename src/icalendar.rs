@@ -8,6 +8,8 @@ const BEGIN: &str = "BEGIN:";
 const END: &str = "END:";
 /// イベントブロックの名前（BEGIN:VEVENT 〜 END:VEVENT）
 const VEVENT: &str = "VEVENT";
+/// アラームブロックの名前（BEGIN:VALARM 〜 END:VALARM）
+const VALARM: &str = "VALARM";
 
 // イベント
 
@@ -57,6 +59,7 @@ impl ICalendar {
     /// 返り値は Vec<Event> で、各要素はイベントの情報
     pub fn parse(&mut self) -> Vec<Event> {
         let mut is_event = false;
+        let mut is_alarm = false;
         let mut event = Event::new();
         let mut events = Vec::<Event>::new();
 
@@ -74,6 +77,18 @@ impl ICalendar {
 
             // is_event が true の場合は Event に追加
             } else if is_event {
+                // BEGIN:VALARM で始まる行を判定
+                if self.is_begin(line, VALARM) {
+                    is_alarm = true;
+
+                // END:VALARM で始まる行を判定
+                } else if self.is_end(line, VALARM) {
+                    is_alarm = false;
+                    continue;
+                }
+                // アラームブロックの場合はスキップ
+                if is_alarm { continue; }
+
                 // 開始
                 match line.starts_with(DTSTART) {
                     true => {
