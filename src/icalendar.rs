@@ -63,12 +63,12 @@ impl ICalendar {
         let results = self.read_lines();
         for line in &results {
             // BEGIN:VEVENT で始まる行はブロックを新規作成
-            if line.starts_with(BEGIN) && line.ends_with(VEVENT) {
+            if self.is_begin(line, VEVENT) {
                 is_event = true;
                 event = Event::new();
 
             // END:VEVENT で始まる行はブロックを保存
-            } else if line.starts_with(END) && line.ends_with(VEVENT) {
+            } else if self.is_end(line, VEVENT) {
                 is_event = false;
                 events.push(event.clone());
 
@@ -76,23 +76,59 @@ impl ICalendar {
             } else if is_event {
                 // 開始
                 match line.starts_with(DTSTART) {
-                    true => event.start = line.splitn(2, ":").nth(1).unwrap().to_string(),
+                    true => {
+                        if let Some(value) = self.split_value(line) {
+                            event.start = value;
+                        }
+                    },
                     false => (),
                 }
                 // 終了
                 match line.starts_with(DTEND) {
-                    true => event.end = line.splitn(2, ":").nth(1).unwrap().to_string(),
+                    true => {
+                        if let Some(value) = self.split_value(line) {
+                            event.end = value;
+                        }
+                    },
                     false => (),
                 }
                 // タイトル
                 match line.starts_with(SUMMARY) {
-                    true => event.summary = line.splitn(2, ":").nth(1).unwrap().to_string(),
+                    true => {
+                        if let Some(value) = self.split_value(line) {
+                            event.summary = value;
+                        }
+                    },
                     false => (),
                 }
             }
         }
 
         events
+    }
+
+    /// ブロックの始まりを判定する
+    ///
+    /// 行が BEGIN: で始まり、ブロックの名前が一致する場合は true
+    /// それ以外は false
+    fn is_begin(&self, line: &str, block: &str) -> bool {
+        line.strip_prefix(BEGIN) == Some(block)
+    }
+
+    /// ブロックの終わりを判定する
+    ///
+    /// 行が END: で始まり、ブロックの名前が一致する場合は true
+    /// それ以外は false
+    fn is_end(&self, line: &str, block: &str) -> bool {
+        line.strip_prefix(END) == Some(block)
+    }
+
+    /// 値を分割する
+    ///
+    /// 行を : で分割して、値を返す
+    /// 返り値は Option<String> で、値が存在しない場合は None
+    fn split_value(&self, line: &str) -> Option<String> {
+        line.split_once(":").map(|(_, value)| value.to_string())
     }
 
     /// ファイルを読み込む
