@@ -18,7 +18,7 @@ const DTEND: &str = "DTEND";
 /// タイトル
 const SUMMARY: &str = "SUMMARY";
 
-/// イベント
+/// イベント構造体
 #[derive(Debug, Clone)]
 pub struct Event {
     pub start: String,
@@ -36,17 +36,26 @@ impl Event {
     }
 }
 
+/// iCalendar ファイルを解析する構造体
+///
+/// ファイルを読み込んで、イベントブロックを解析して返す
+/// 返り値は Vec<Event> で、各要素はイベントの情報
 pub struct ICalendar {
     path: PathBuf,
 }
 
 impl ICalendar {
+    /// 新しいインスタンスを作成する
     pub fn new(path: PathBuf) -> Self {
         Self {
             path,
         }
     }
 
+    /// パースする
+    ///
+    /// ファイルを読み込んで、イベントブロックを解析して返す
+    /// 返り値は Vec<Event> で、各要素はイベントの情報
     pub fn parse(&mut self) -> Vec<Event> {
         let mut is_event = false;
         let mut event = Event::new();
@@ -54,17 +63,17 @@ impl ICalendar {
 
         let results = self.read_lines();
         for line in &results {
-            // BEGIN: で始まる行はブロックを新規作成
+            // BEGIN:VEVENT で始まる行はブロックを新規作成
             if line.starts_with(BEGIN) && line.ends_with(VEVENT) {
                 is_event = true;
                 event = Event::new();
 
-            // END: で始まる行はブロックを保存
+            // END:VEVENT で始まる行はブロックを保存
             } else if line.starts_with(END) && line.ends_with(VEVENT) {
                 is_event = false;
                 events.push(event.clone());
 
-            // それ以外はブロックに追加
+            // is_event が true の場合は Event に追加
             } else if is_event {
                 // 開始
                 match line.starts_with(DTSTART) {
@@ -126,6 +135,7 @@ impl ICalendar {
         for content in contents {
             results.push(String::from_utf8(content).unwrap());
         }
+
         results
     }
 }

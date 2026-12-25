@@ -14,8 +14,8 @@ fn main() -> io::Result<()> {
     let mut icalendar = ICalendar::new(PathBuf::from(SAMPLE_ICS_PATH));
     let events = icalendar.parse();
     for event in events {
-        log::debug!("{:?}", event);
-        log::debug!("--------------------------------");
+        log::info!("{:?}", event);
+        log::info!("--------------------------------");
     }
 
     Ok(())
