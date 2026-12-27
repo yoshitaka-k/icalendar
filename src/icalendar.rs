@@ -101,12 +101,12 @@ impl ICalendar {
                 true => {
                     // タイムゾーンを取得
                     if let Some(value) = self.split_timezone(line) {
-                        event.start.timezone = Some(value);
+                        event.start_mut().set_timezone(&value);
                     }
 
                     // 開始時刻を取得
                     if let Some(value) = self.split_value(line) {
-                        event.start.value = value;
+                        event.start_mut().set_value(&value);
                     }
                 },
                 false => (),
@@ -117,12 +117,12 @@ impl ICalendar {
                 true => {
                     // タイムゾーンを取得
                     if let Some(value) = self.split_timezone(line) {
-                        event.end.timezone = Some(value);
+                        event.end_mut().set_timezone(&value);
                     }
 
                     // 終了時刻を取得
                     if let Some(value) = self.split_value(line) {
-                        event.end.value = value;
+                        event.end_mut().set_value(&value);
                     }
                 },
                 false => (),
@@ -131,7 +131,7 @@ impl ICalendar {
             match line.starts_with(SUMMARY) {
                 true => {
                     if let Some(value) = self.split_value(line) {
-                        event.summary = value;
+                        event.set_summary(&value);
                     }
                 },
                 false => (),
