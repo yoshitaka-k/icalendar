@@ -202,12 +202,13 @@ impl ICalendar {
     /// 行を ;TZID: で分割して、タイムゾーンを返す
     /// 返り値は Option<String> で、タイムゾーンが存在しない場合は None
     fn split_timezone(&self, line: &str) -> Option<String> {
-        let tzid = line.split_once(":").map(|(value, _)| value.to_string());
-        if let Some(tzid) = tzid {
-            tzid.split_once(format!(";{}=", TZID).as_str()).map(|(_, value)| value.to_string())
-        } else {
-            None
-        }
+        line.split_once(":").map(|(value, _)| {
+            value.split_once(
+                &format!(";{}=", TZID)
+            ).map(|(_, value)| {
+                value.to_string()
+            })
+        })?
     }
 
     /// 値を分割する
