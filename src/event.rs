@@ -66,14 +66,6 @@ impl Event {
         &mut self.end
     }
 
-    pub(crate) fn set_start(&mut self, start: &DateTime) {
-        self.start = start.clone();
-    }
-
-    pub(crate) fn set_end(&mut self, end: &DateTime) {
-        self.end = end.clone();
-    }
-
     pub(crate) fn set_summary(&mut self, summary: &str) {
         self.summary = summary.to_string();
     }
