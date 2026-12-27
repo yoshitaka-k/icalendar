@@ -2,11 +2,13 @@
 #[derive(Debug, Clone)]
 pub struct DateTime {
     pub value: String,
+    pub timezone: Option<String>,
 }
 impl DateTime {
     fn new() -> Self {
         Self {
             value: String::new(),
+            timezone: None,
         }
     }
 }

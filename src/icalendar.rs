@@ -3,6 +3,7 @@ use std::io::{BufRead, BufReader};
 use std::path::PathBuf;
 use crate::{
     BEGIN, END,
+    VTIMEZONE, TZID,
     VEVENT, VALARM,
     DTSTART, DTEND, SUMMARY,
 };
@@ -14,14 +15,24 @@ use crate::event::Event;
 /// 返り値は Vec<Event> で、各要素はイベントの情報
 pub struct ICalendar {
     path: PathBuf,
+    timezone: Option<String>,
 }
 
 impl ICalendar {
     /// 新しいインスタンスを作成する
+    /// * `path` ファイルのパス
+    /// * `return` 新しいインスタンス
     pub fn new(path: PathBuf) -> Self {
         Self {
             path,
+            timezone: None,
         }
+    }
+
+    /// タイムゾーンを取得する
+    /// * `return` タイムゾーン
+    pub fn timezone(&self) -> Option<&str> {
+        self.timezone.as_deref()
     }
 
     /// パースする
@@ -31,11 +42,15 @@ impl ICalendar {
     pub fn parse(&mut self) -> Vec<Event> {
         let mut is_event = false;
         let mut is_alarm = false;
+        let mut is_timezone = false;
         let mut event = Event::new();
         let mut events = Vec::<Event>::new();
 
         let results = self.read_lines();
         for line in &results {
+            // タイムゾーンブロックを判定
+            self.timezone_block(line, &mut is_timezone);
+
             // イベントブロックを判定
             if !self.event_block(
                 line,
@@ -84,6 +99,11 @@ impl ICalendar {
             // 開始
             match line.starts_with(DTSTART) {
                 true => {
+                    // タイムゾーンを取得
+                    if let Some(value) = self.split_timezone(line) {
+                        event.start.timezone = Some(value);
+                    }
+
                     // 開始時刻を取得
                     if let Some(value) = self.split_value(line) {
                         event.start.value = value;
@@ -95,6 +115,11 @@ impl ICalendar {
             // 終了
             match line.starts_with(DTEND) {
                 true => {
+                    // タイムゾーンを取得
+                    if let Some(value) = self.split_timezone(line) {
+                        event.end.timezone = Some(value);
+                    }
+
                     // 終了時刻を取得
                     if let Some(value) = self.split_value(line) {
                         event.end.value = value;
@@ -133,6 +158,29 @@ impl ICalendar {
         }
     }
 
+    /// タイムゾーンを設定する
+    /// * `line` 行
+    /// * `is_timezone` タイムゾーンブロックのフラグ
+    fn timezone_block(&mut self,
+        line: &str,
+        is_timezone: &mut bool,
+    ) {
+        // タイムゾーンブロックの場合
+        if self.is_begin(line, VTIMEZONE) {
+            *is_timezone = true;
+        } else if self.is_end(line, VTIMEZONE) {
+            // タイムゾーンブロックの終わり
+            *is_timezone = false;
+        } else if *is_timezone {
+            // TZID: で始まる行を判定
+            if line.starts_with(TZID) {
+                if let Some(value) = self.split_value(line) {
+                    self.timezone = Some(value);
+                }
+            }
+        }
+    }
+
     /// ブロックの始まりを判定する
     ///
     /// 行が BEGIN: で始まり、ブロックの名前が一致する場合は true
@@ -147,6 +195,19 @@ impl ICalendar {
     /// それ以外は false
     fn is_end(&self, line: &str, block: &str) -> bool {
         line.strip_prefix(END) == Some(block)
+    }
+
+    /// タイムゾーンを分割する
+    ///
+    /// 行を ;TZID: で分割して、タイムゾーンを返す
+    /// 返り値は Option<String> で、タイムゾーンが存在しない場合は None
+    fn split_timezone(&self, line: &str) -> Option<String> {
+        let tzid = line.split_once(":").map(|(value, _)| value.to_string());
+        if let Some(tzid) = tzid {
+            tzid.split_once(format!(";{}=", TZID).as_str()).map(|(_, value)| value.to_string())
+        } else {
+            None
+        }
     }
 
     /// 値を分割する
