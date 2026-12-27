@@ -6,23 +6,7 @@ use crate::{
     VEVENT, VALARM,
     DTSTART, DTEND, SUMMARY,
 };
-
-/// イベント構造体
-#[derive(Debug, Clone)]
-pub struct Event {
-    pub start: String,
-    pub end: String,
-    pub summary: String,
-}
-impl Event {
-    fn new() -> Self {
-        Self {
-            start: String::new(),
-            end: String::new(),
-            summary: String::new(),
-        }
-    }
-}
+use crate::event::Event;
 
 /// iCalendar ファイルを解析する構造体
 ///
@@ -52,61 +36,101 @@ impl ICalendar {
 
         let results = self.read_lines();
         for line in &results {
-            // BEGIN:VEVENT で始まる行はブロックを新規作成
-            if self.is_begin(line, VEVENT) {
-                is_event = true;
-                event = Event::new();
-
-            // END:VEVENT で始まる行はブロックを保存
-            } else if self.is_end(line, VEVENT) {
-                is_event = false;
-                events.push(event.clone());
-
-            // is_event が true の場合は Event に追加
-            } else if is_event {
-                // BEGIN:VALARM で始まる行を判定
-                if self.is_begin(line, VALARM) {
-                    is_alarm = true;
-
-                // END:VALARM で始まる行を判定
-                } else if self.is_end(line, VALARM) {
-                    is_alarm = false;
-                    continue;
-                }
-                // アラームブロックの場合はスキップ
-                if is_alarm { continue; }
-
-                // 開始
-                match line.starts_with(DTSTART) {
-                    true => {
-                        if let Some(value) = self.split_value(line) {
-                            event.start = value;
-                        }
-                    },
-                    false => (),
-                }
-                // 終了
-                match line.starts_with(DTEND) {
-                    true => {
-                        if let Some(value) = self.split_value(line) {
-                            event.end = value;
-                        }
-                    },
-                    false => (),
-                }
-                // タイトル
-                match line.starts_with(SUMMARY) {
-                    true => {
-                        if let Some(value) = self.split_value(line) {
-                            event.summary = value;
-                        }
-                    },
-                    false => (),
-                }
+            // イベントブロックを判定
+            if !self.event_block(
+                line,
+                &mut event,
+                &mut events,
+                &mut is_event,
+                &mut is_alarm,
+            ) {
+                continue;
             }
         }
 
         events
+    }
+
+    /// イベントを設定する
+    /// * `line` 行
+    /// * `event` イベント
+    /// * `events` イベントのリスト
+    /// * `is_event` イベントブロックのフラグ
+    /// * `is_alarm` アラームブロックのフラグ
+    /// * `return` スキップした場合は false、それ以外は true
+    fn event_block(&mut self,
+        line: &str,
+        event: &mut Event,
+        events: &mut Vec<Event>,
+        is_event: &mut bool,
+        is_alarm: &mut bool,
+    ) -> bool {
+        // BEGIN:VEVENT で始まる行はブロックを新規作成
+        if self.is_begin(line, VEVENT) {
+            *is_event = true;
+            *event = Event::new();
+
+        // END:VEVENT で始まる行はブロックを保存
+        } else if self.is_end(line, VEVENT) {
+            *is_event = false;
+            events.push(event.clone());
+
+        // is_event が true の場合は Event に追加
+        } else if *is_event {
+            // アラームブロックを判定
+            self.alarm_block(line, is_alarm);
+            if *is_alarm { return false; }
+
+            // 開始
+            match line.starts_with(DTSTART) {
+                true => {
+                    // 開始時刻を取得
+                    if let Some(value) = self.split_value(line) {
+                        event.start.value = value;
+                    }
+                },
+                false => (),
+            }
+
+            // 終了
+            match line.starts_with(DTEND) {
+                true => {
+                    // 終了時刻を取得
+                    if let Some(value) = self.split_value(line) {
+                        event.end.value = value;
+                    }
+                },
+                false => (),
+            }
+            // タイトル
+            match line.starts_with(SUMMARY) {
+                true => {
+                    if let Some(value) = self.split_value(line) {
+                        event.summary = value;
+                    }
+                },
+                false => (),
+            }
+        }
+
+        true
+    }
+
+    /// アラームを設定する
+    /// * `line` 行
+    /// * `is_alarm` アラームブロックのフラグ
+    fn alarm_block(&mut self,
+        line: &str,
+        is_alarm: &mut bool,
+    ) {
+        // BEGIN:VALARM で始まる行を判定
+        if self.is_begin(line, VALARM) {
+            *is_alarm = true;
+
+        // END:VALARM で始まる行を判定
+        } else if self.is_end(line, VALARM) {
+            *is_alarm = false;
+        }
     }
 
     /// ブロックの始まりを判定する

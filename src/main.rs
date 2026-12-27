@@ -1,4 +1,5 @@
 mod icalendar;
+mod event;
 
 /// ブロックの始まり
 const BEGIN: &str = "BEGIN:";
