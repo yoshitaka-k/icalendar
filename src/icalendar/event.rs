@@ -1,34 +1,6 @@
-#[derive(Debug, Clone)]
-pub struct DateTime {
-    value: String,
-    timezone: Option<String>,
-}
-impl DateTime {
-    fn new() -> Self {
-        Self {
-            value: String::new(),
-            timezone: None,
-        }
-    }
+//! イベント情報構造体を定義するモジュール
 
-    pub fn value(&self) -> &str {
-        &self.value
-    }
-
-    pub fn timezone(&self) -> Option<&str> {
-        self.timezone.as_deref()
-    }
-
-    pub(crate) fn set_value(&mut self, value: &str) {
-        self.value = value.to_string();
-    }
-
-    pub(crate) fn set_timezone(&mut self, timezone: &str) {
-        self.timezone = Some(timezone.to_string());
-    }
-}
-
-/// イベント構造体
+/// イベント情報構造体
 #[derive(Debug, Clone)]
 pub struct Event {
     start: DateTime,
@@ -68,5 +40,36 @@ impl Event {
 
     pub(crate) fn set_summary(&mut self, summary: &str) {
         self.summary = summary.to_string();
+    }
+}
+
+/// 日時構造体
+#[derive(Debug, Clone)]
+pub struct DateTime {
+    value: String,
+    timezone: Option<String>,
+}
+impl DateTime {
+    fn new() -> Self {
+        Self {
+            value: String::new(),
+            timezone: None,
+        }
+    }
+
+    pub fn value(&self) -> &str {
+        &self.value
+    }
+
+    pub fn timezone(&self) -> Option<&str> {
+        self.timezone.as_deref()
+    }
+
+    pub(crate) fn set_value(&mut self, value: &str) {
+        self.value = value.to_string();
+    }
+
+    pub(crate) fn set_timezone(&mut self, timezone: &str) {
+        self.timezone = Some(timezone.to_string());
     }
 }

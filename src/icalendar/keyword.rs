@@ -1,0 +1,28 @@
+//! キーワードを定義するモジュール
+
+// ブロック
+
+/// ブロックの始まり
+pub(super) const BEGIN: &str = "BEGIN:";
+/// ブロックの終わり
+pub(super) const END: &str = "END:";
+/// タイムゾーンブロックの名前（BEGIN:VTIMEZONE 〜 END:VTIMEZONE）
+pub(super) const VTIMEZONE: &str = "VTIMEZONE";
+/// イベントブロックの名前（BEGIN:VEVENT 〜 END:VEVENT）
+pub(super) const VEVENT: &str = "VEVENT";
+/// アラームブロックの名前（BEGIN:VALARM 〜 END:VALARM）
+pub(super) const VALARM: &str = "VALARM";
+
+// タイムゾーン
+
+/// タイムゾーン
+pub(super) const TZID: &str = "TZID";
+
+// イベント
+
+/// 開始
+pub(super) const DTSTART: &str = "DTSTART";
+/// 終了
+pub(super) const DTEND: &str = "DTEND";
+/// タイトル
+pub(super) const SUMMARY: &str = "SUMMARY";

@@ -1,40 +1,14 @@
-use std::fs::File;
-use std::io::{BufRead, BufReader};
-use std::path::PathBuf;
-use crate::{
+//! パースするモジュール
+
+use super::keyword::{
     BEGIN, END,
     VTIMEZONE, TZID,
     VEVENT, VALARM,
     DTSTART, DTEND, SUMMARY,
 };
-use crate::event::Event;
-
-/// iCalendar ファイルを解析する構造体
-///
-/// ファイルを読み込んで、イベントブロックを解析して返す
-/// 返り値は Vec<Event> で、各要素はイベントの情報
-pub struct ICalendar {
-    path: PathBuf,
-    timezone: Option<String>,
-}
+use super::{ICalendar, Event};
 
 impl ICalendar {
-    /// 新しいインスタンスを作成する
-    /// * `path` ファイルのパス
-    /// * `return` 新しいインスタンス
-    pub fn new(path: PathBuf) -> Self {
-        Self {
-            path,
-            timezone: None,
-        }
-    }
-
-    /// タイムゾーンを取得する
-    /// * `return` タイムゾーン
-    pub fn timezone(&self) -> Option<&str> {
-        self.timezone.as_deref()
-    }
-
     /// パースする
     ///
     /// ファイルを読み込んで、イベントブロックを解析して返す
@@ -220,48 +194,5 @@ impl ICalendar {
     /// 返り値は Option<String> で、値が存在しない場合は None
     fn split_value(&self, line: &str) -> Option<String> {
         line.split_once(":").map(|(_, value)| value.to_string())
-    }
-
-    /// ファイルを読み込む
-    ///
-    /// ファイルを読み込んで、改行されている場合は前の行に追加する
-    /// 改行されていない場合は新しい行として追加する
-    /// 返り値は Vec<String> で、各要素は行の文字列
-    fn read_lines(&self) -> Vec<String> {
-        let file = File::open(&self.path).unwrap();
-        let reader = BufReader::new(file);
-
-        let with_prefix = [b" ", b"\t"];
-        let strip_prefix = [' ', '\t'];
-
-        let mut contents = Vec::<Vec<u8>>::new();
-
-        for result in reader.lines().map(
-            |line| line.unwrap()
-        ).collect::<Vec<String>>() {
-            // 改行されている場合
-            if with_prefix
-                .iter()
-                .any(|&p| result.as_bytes().starts_with(p))
-            {
-                if let Some(last) = contents.last_mut() {
-                    let line = strip_prefix
-                        .iter()
-                        .find_map(|&p| result.strip_prefix(p))
-                        .unwrap();
-                    last.extend(line.bytes());
-                }
-            } else {
-                contents.push(result.into_bytes());
-            }
-        }
-
-        // String に変換
-        let mut results = Vec::<String>::new();
-        for content in contents {
-            results.push(String::from_utf8(content).unwrap());
-        }
-
-        results
     }
 }
