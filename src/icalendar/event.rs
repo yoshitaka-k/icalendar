@@ -1,7 +1,7 @@
 //! イベント情報構造体を定義するモジュール
 
 /// イベント情報構造体
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct Event {
     uid: String,
     dtstamp: String,
@@ -14,6 +14,12 @@ impl Event {
     /// 新しいインスタンスを作成する
     /// * `return` 新しいインスタンス
     pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// デフォルトのインスタンスを作成する
+    /// * `return` デフォルトのインスタンス
+    pub fn default() -> Self {
         Self {
             uid: String::new(),
             dtstamp: String::new(),
@@ -22,6 +28,14 @@ impl Event {
             summary: String::new(),
             description: String::new(),
         }
+    }
+
+    pub fn uid(&self) -> &str {
+        &self.uid
+    }
+
+    pub fn timestamp(&self) -> &str {
+        &self.dtstamp
     }
 
     pub fn start(&self) -> &DateTime {
@@ -66,13 +80,21 @@ impl Event {
 }
 
 /// 日時構造体
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct DateTime {
     value: String,
     timezone: Option<String>,
 }
 impl DateTime {
-    fn new() -> Self {
+    /// 新しいインスタンスを作成する
+    /// * `return` 新しいインスタンス
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// デフォルトのインスタンスを作成する
+    /// * `return` デフォルトのインスタンス
+    pub fn default() -> Self {
         Self {
             value: String::new(),
             timezone: None,
