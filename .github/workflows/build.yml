@@ -1,0 +1,26 @@
+name: Create draft release
+
+on:
+  push:
+    # 「v1.0」や「v0.1.0-alpha」なタグがプッシュされたら動く
+    tags:
+      - 'v*'
+  # GitHubの画面から手動でいつでも走らせられるように
+  workflow_dispatch:
+
+jobs:
+  # draft Release に載せる
+  release:
+    name: Create draft release
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Create draft release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: ${{ github.ref_name }}
+          draft: true
+          generate_release_notes: true
