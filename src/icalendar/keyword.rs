@@ -1,11 +1,14 @@
 //! キーワードを定義するモジュール
 
-// ブロック
+// 初め終わりのキーワード（BEGIN: 〜 END:）
 
 /// ブロックの始まり
 pub(super) const BEGIN: &str = "BEGIN:";
 /// ブロックの終わり
 pub(super) const END: &str = "END:";
+
+// ブロックの名前
+
 /// タイムゾーンブロックの名前（BEGIN:VTIMEZONE 〜 END:VTIMEZONE）
 pub(super) const VTIMEZONE: &str = "VTIMEZONE";
 /// イベントブロックの名前（BEGIN:VEVENT 〜 END:VEVENT）
