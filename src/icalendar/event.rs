@@ -3,6 +3,8 @@
 /// イベント情報構造体
 #[derive(Debug, Clone)]
 pub struct Event {
+    uid: String,
+    dtstamp: String,
     start: DateTime,
     end: DateTime,
     summary: String,
@@ -12,6 +14,8 @@ impl Event {
     /// * `return` 新しいインスタンス
     pub fn new() -> Self {
         Self {
+            uid: String::new(),
+            dtstamp: String::new(),
             start: DateTime::new(),
             end: DateTime::new(),
             summary: String::new(),
@@ -36,6 +40,14 @@ impl Event {
 
     pub(crate) fn end_mut(&mut self) -> &mut DateTime {
         &mut self.end
+    }
+
+    pub(crate) fn set_uid(&mut self, uid: &str) {
+        self.uid = uid.to_string();
+    }
+
+    pub(crate) fn set_dtstamp(&mut self, dtstamp: &str) {
+        self.dtstamp = dtstamp.to_string();
     }
 
     pub(crate) fn set_summary(&mut self, summary: &str) {

@@ -20,6 +20,10 @@ pub(super) const TZID: &str = "TZID";
 
 // イベント
 
+/// 固有識別子
+pub(super) const UID: &str = "UID";
+/// 更新日時
+pub(super) const DTSTAMP: &str = "DTSTAMP";
 /// 開始
 pub(super) const DTSTART: &str = "DTSTART";
 /// 終了

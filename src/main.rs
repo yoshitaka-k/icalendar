@@ -15,7 +15,7 @@ fn main() -> io::Result<()> {
     log::info!("timezone: {:?}", icalendar.timezone());
     log::info!("--------------------------------");
 
-    for event in events {
+    for event in &events {
         log::info!("{:?}", event);
         log::info!("--------------------------------");
     }

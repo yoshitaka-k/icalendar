@@ -4,6 +4,7 @@ use super::keyword::{
     BEGIN, END,
     VTIMEZONE, TZID,
     VEVENT, VALARM,
+    UID, DTSTAMP,
     DTSTART, DTEND, SUMMARY,
 };
 use super::{ICalendar, Event};
@@ -97,6 +98,24 @@ impl ICalendar {
                     // 終了時刻を取得
                     if let Some(value) = self.split_value(line) {
                         event.end_mut().set_value(&value);
+                    }
+                },
+                false => (),
+            }
+            // 固有識別子
+            match line.starts_with(UID) {
+                true => {
+                    if let Some(value) = self.split_value(line) {
+                        event.set_uid(&value);
+                    }
+                },
+                false => (),
+            }
+            // 更新日時
+            match line.starts_with(DTSTAMP) {
+                true => {
+                    if let Some(value) = self.split_value(line) {
+                        event.set_dtstamp(&value);
                     }
                 },
                 false => (),
