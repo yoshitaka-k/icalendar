@@ -1,6 +1,6 @@
 use std::io;
 use std::path::PathBuf;
-use icalendar::ICalendar;
+use icalendar::{ICalendar, Metadata};
 
 /// サンプルICSファイルのパス
 const SAMPLE_ICS_PATH: &str = "./sample/sample.ics";
@@ -19,6 +19,11 @@ fn main() -> io::Result<()> {
         log::info!("{:?}", event);
         log::info!("--------------------------------");
     }
+
+    let metadata = Metadata::new("yoshitaka-k", "Solythm");
+
+    let serialized = icalendar.serialize(&events, &metadata);
+    log::info!("serialized:\n{}", serialized);
 
     Ok(())
 }

@@ -9,17 +9,39 @@ pub(super) const END: &str = "END:";
 
 // ブロックの名前
 
+/// カレンダーブロックの名前（BEGIN:VCALENDAR 〜 END:VCALENDAR）
+pub(super) const VCALENDAR: &str = "VCALENDAR";
 /// タイムゾーンブロックの名前（BEGIN:VTIMEZONE 〜 END:VTIMEZONE）
 pub(super) const VTIMEZONE: &str = "VTIMEZONE";
+/// 標準時間の名前（BEGIN:STANDARD 〜 END:STANDARD）
+pub(super) const STANDARD: &str = "STANDARD";
 /// イベントブロックの名前（BEGIN:VEVENT 〜 END:VEVENT）
 pub(super) const VEVENT: &str = "VEVENT";
 /// アラームブロックの名前（BEGIN:VALARM 〜 END:VALARM）
 pub(super) const VALARM: &str = "VALARM";
 
+// metadataのキーワード
+
+/// プロダクト・アイデンティティ
+pub(super) const PRODID: &str = "PRODID";
+/// バージョン
+pub(super) const VERSION: &str = "VERSION";
+/// カレンダーのスケール
+pub(super) const CALSCALE: &str = "CALSCALE";
+
 // タイムゾーン
 
 /// タイムゾーン
 pub(super) const TZID: &str = "TZID";
+
+// 標準時間のキーワード
+
+/// タイムゾーンのオフセット
+pub(super) const TZOFFSETFROM: &str = "TZOFFSETFROM";
+/// タイムゾーンのオフセット
+pub(super) const TZOFFSETTO: &str = "TZOFFSETTO";
+/// タイムゾーンの名前
+pub(super) const TZNAME: &str = "TZNAME";
 
 // イベント
 

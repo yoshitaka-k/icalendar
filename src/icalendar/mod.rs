@@ -1,9 +1,13 @@
 //! iCalendar モジュール
 
 mod keyword;
+mod metadata;
 mod event;
 mod parse;
+mod serialize;
 
+/// メタデータ構造体を公開
+pub use metadata::Metadata;
 /// イベント情報構造体を公開
 pub use event::Event;
 
