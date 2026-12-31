@@ -1,14 +1,19 @@
 use std::io;
 use std::path::PathBuf;
+use std::fs::{create_dir_all, write};
 use icalendar::{ICalendar, Metadata};
 
 /// サンプルICSファイルのパス
 const SAMPLE_ICS_PATH: &str = "./sample/sample.ics";
 
+/// サンプル ICS ファイルを出力するパス
+const OUTPUT_ICS_PATH: &str = "./output/output.ics";
+
 /// メイン関数
 fn main() -> io::Result<()> {
     env_logger::init();
 
+    // サンプル ICS ファイルをパース
     let mut icalendar = ICalendar::new(PathBuf::from(SAMPLE_ICS_PATH));
     let events = icalendar.parse();
 
@@ -20,10 +25,17 @@ fn main() -> io::Result<()> {
         log::info!("--------------------------------");
     }
 
+    // お試し用にメタデータを設定
     let metadata = Metadata::new("yoshitaka-k", "Solythm");
 
+    // シリアライズ
     let serialized = icalendar.serialize(&events, &metadata);
     log::info!("serialized:\n{}", serialized);
+
+    // お試し用に出力
+    create_dir_all(PathBuf::from(OUTPUT_ICS_PATH).parent().unwrap())?;
+    write(OUTPUT_ICS_PATH, serialized)?;
+    log::info!("output: {}", OUTPUT_ICS_PATH);
 
     Ok(())
 }
