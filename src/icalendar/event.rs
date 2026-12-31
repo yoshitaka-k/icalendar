@@ -8,6 +8,7 @@ pub struct Event {
     start: DateTime,
     end: DateTime,
     summary: String,
+    description: String,
 }
 impl Event {
     /// 新しいインスタンスを作成する
@@ -19,6 +20,7 @@ impl Event {
             start: DateTime::new(),
             end: DateTime::new(),
             summary: String::new(),
+            description: String::new(),
         }
     }
 
@@ -32,6 +34,10 @@ impl Event {
 
     pub fn summary(&self) -> &str {
         &self.summary
+    }
+
+    pub fn description(&self) -> &str {
+        &self.description
     }
 
     pub(crate) fn start_mut(&mut self) -> &mut DateTime {
@@ -52,6 +58,10 @@ impl Event {
 
     pub(crate) fn set_summary(&mut self, summary: &str) {
         self.summary = summary.to_string();
+    }
+
+    pub(crate) fn set_description(&mut self, description: &str) {
+        self.description = description.to_string();
     }
 }
 

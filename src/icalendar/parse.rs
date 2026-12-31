@@ -5,7 +5,8 @@ use super::keyword::{
     VTIMEZONE, TZID,
     VEVENT, VALARM,
     UID, DTSTAMP,
-    DTSTART, DTEND, SUMMARY,
+    DTSTART, DTEND,
+    SUMMARY, DESCRIPTION,
 };
 use super::{ICalendar, Event};
 
@@ -125,6 +126,15 @@ impl ICalendar {
                 true => {
                     if let Some(value) = self.split_value(line) {
                         event.set_summary(&value);
+                    }
+                },
+                false => (),
+            }
+            // 説明
+            match line.starts_with(DESCRIPTION) {
+                true => {
+                    if let Some(value) = self.split_value(line) {
+                        event.set_description(&value);
                     }
                 },
                 false => (),

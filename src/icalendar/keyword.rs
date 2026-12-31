@@ -30,3 +30,5 @@ pub(super) const DTSTART: &str = "DTSTART";
 pub(super) const DTEND: &str = "DTEND";
 /// タイトル
 pub(super) const SUMMARY: &str = "SUMMARY";
+/// 説明
+pub(super) const DESCRIPTION: &str = "DESCRIPTION";
