@@ -1,5 +1,5 @@
 use std::io;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::fs::{create_dir_all, write};
 use icalendar::{ICalendar, Metadata};
 
@@ -14,7 +14,10 @@ fn main() -> io::Result<()> {
     env_logger::init();
 
     // サンプル ICS ファイルをパース
-    let mut icalendar = ICalendar::from_path(PathBuf::from(SAMPLE_ICS_PATH));
+    let path = SAMPLE_ICS_PATH;
+    // let path = Path::new(SAMPLE_ICS_PATH);
+    // let path = PathBuf::from(SAMPLE_ICS_PATH);
+    let mut icalendar = ICalendar::from_path(path);
     let events = icalendar.parse();
 
     log::info!("timezone: {:?}", icalendar.timezone());

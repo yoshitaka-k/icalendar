@@ -16,7 +16,7 @@ pub use event::DateTime;
 // 必要なクレートを読み込む
 use std::fs::File;
 use std::io::{BufRead, BufReader};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 /// iCalendar ファイルを解析する構造体
 ///
@@ -41,9 +41,10 @@ impl ICalendar {
     /// ファイルのパスからインスタンスを作成する
     /// * `path` ファイルのパス
     /// * `return` 新しいインスタンス
-    pub fn from_path(path: PathBuf) -> Self {
+    // pub fn from_path<P: AsRef<Path>>(path: P) -> Self {
+    pub fn from_path(path: impl AsRef<Path>) -> Self {
         Self {
-            path: Some(path),
+            path: Some(path.as_ref().to_path_buf()),
             timezone: None,
         }
     }
