@@ -4,3 +4,4 @@ mod icalendar;
 pub use icalendar::ICalendar;
 pub use icalendar::Metadata;
 pub use icalendar::Event;
+pub use icalendar::DateTime;
