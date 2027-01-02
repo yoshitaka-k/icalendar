@@ -2,7 +2,7 @@
 
 use super::keyword::*;
 use super::{ICalendar, Event, Metadata};
-use super::event::DateTime;
+use super::datetime::DateTime;
 
 impl ICalendar {
     /// シリアライズする

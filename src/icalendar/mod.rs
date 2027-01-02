@@ -3,6 +3,7 @@
 mod keyword;
 mod metadata;
 mod event;
+mod datetime;
 mod parse;
 mod serialize;
 
@@ -11,7 +12,7 @@ pub use metadata::Metadata;
 /// イベント情報構造体を公開
 pub use event::Event;
 /// 日時構造体を公開
-pub use event::DateTime;
+pub use datetime::DateTime;
 
 // 必要なクレートを読み込む
 use std::fs::File;
