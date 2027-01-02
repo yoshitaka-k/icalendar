@@ -101,6 +101,16 @@ impl DateTime {
         }
     }
 
+    /// 日付からインスタンスを作成する
+    /// * `date` 日付
+    /// * `return` 新しいインスタンス
+    pub fn from_date(date: &str) -> Self {
+        Self {
+            value: date.to_string(),
+            timezone: None,
+        }
+    }
+
     pub fn value(&self) -> &str {
         &self.value
     }
