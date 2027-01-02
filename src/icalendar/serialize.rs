@@ -9,7 +9,7 @@ impl ICalendar {
     ///
     /// イベント情報をシリアライズして返す
     /// 返り値は String で、iCalendar ファイルの内容
-    pub fn serialize(&mut self, events: &Vec<Event>, metadata: &Metadata) -> String {
+    pub fn serialize(&self, events: &Vec<Event>, metadata: &Metadata) -> String {
         let mut serialized = String::new();
         serialized.push_str(&format!("{}{}", BEGIN, VCALENDAR));
         serialized.push_str("\n");
@@ -30,7 +30,7 @@ impl ICalendar {
     /// * `serialized` シリアライズされた文字列
     /// * `events` イベント
     /// * `return` シリアライズされた文字列
-    fn events(&mut self, serialized: &mut String, events: &Vec<Event>) {
+    fn events(&self, serialized: &mut String, events: &Vec<Event>) {
         for event in events {
             self.event(serialized, event);
         }
@@ -40,7 +40,7 @@ impl ICalendar {
     /// * `serialized` シリアライズされた文字列
     /// * `event` イベント
     /// * `return` シリアライズされた文字列
-    fn event(&mut self, serialized: &mut String, event: &Event) {
+    fn event(&self, serialized: &mut String, event: &Event) {
         serialized.push_str(&format!("{}{}", BEGIN, VEVENT));
         serialized.push_str("\n");
         serialized.push_str(&format!("{}:{}", UID, event.uid()));
@@ -63,7 +63,7 @@ impl ICalendar {
     /// * `serialized` シリアライズされた文字列
     /// * `datetime` 日時
     /// * `return` シリアライズされた文字列
-    fn datetime(&mut self, serialized: &mut String, keyword: &str, datetime: &DateTime) {
+    fn datetime(&self, serialized: &mut String, keyword: &str, datetime: &DateTime) {
         if datetime.value().is_empty() {
             return;
         }
@@ -96,7 +96,7 @@ impl ICalendar {
     /// * `serialized` シリアライズされた文字列
     /// * `metadata` メタデータ
     /// * `return` シリアライズされた文字列
-    fn metadata(&mut self, serialized: &mut String, metadata: &Metadata) {
+    fn metadata(&self, serialized: &mut String, metadata: &Metadata) {
         // COMMON
         serialized.push_str(&format!("{}:{}", PRODID, metadata.product_id()));
         serialized.push_str("\n");
