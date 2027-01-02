@@ -64,19 +64,33 @@ impl Event {
         &mut self.end
     }
 
-    pub(crate) fn set_uid(&mut self, uid: &str) {
+    pub fn set_uid(&mut self, uid: &str) {
         self.uid = uid.to_string();
     }
 
-    pub(crate) fn set_dtstamp(&mut self, dtstamp: &str) {
+    pub fn set_dtstamp(&mut self, dtstamp: &str) {
         self.dtstamp = dtstamp.to_string();
     }
 
-    pub(crate) fn set_summary(&mut self, summary: &str) {
+    pub fn set_start(&mut self, start: &str, timezone: Option<&str>) {
+        self.start = DateTime::from_date(start);
+        if let Some(timezone) = timezone {
+            self.start.set_timezone(timezone);
+        }
+    }
+
+    pub fn set_end(&mut self, end: &str, timezone: Option<&str>) {
+        self.end = DateTime::from_date(end);
+        if let Some(timezone) = timezone {
+            self.end.set_timezone(timezone);
+        }
+    }
+
+    pub fn set_summary(&mut self, summary: &str) {
         self.summary = summary.to_string();
     }
 
-    pub(crate) fn set_description(&mut self, description: &str) {
+    pub fn set_description(&mut self, description: &str) {
         self.description = description.to_string();
     }
 }
