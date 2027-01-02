@@ -14,7 +14,7 @@ fn main() -> io::Result<()> {
     env_logger::init();
 
     // サンプル ICS ファイルをパース
-    let mut icalendar = ICalendar::new(PathBuf::from(SAMPLE_ICS_PATH));
+    let mut icalendar = ICalendar::from_path(PathBuf::from(SAMPLE_ICS_PATH));
     let events = icalendar.parse();
 
     log::info!("timezone: {:?}", icalendar.timezone());

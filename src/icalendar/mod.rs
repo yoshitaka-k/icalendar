@@ -23,7 +23,7 @@ use std::path::PathBuf;
 /// ファイルを読み込んで、イベントブロックを解析して返す
 /// 返り値は Vec<Event> で、各要素はイベントの情報
 pub struct ICalendar {
-    path: PathBuf,
+    path: Option<PathBuf>,
     timezone: Option<String>,
 }
 
@@ -31,9 +31,19 @@ impl ICalendar {
     /// 新しいインスタンスを作成する
     /// * `path` ファイルのパス
     /// * `return` 新しいインスタンス
-    pub fn new(path: PathBuf) -> Self {
+    pub fn new() -> Self {
         Self {
-            path,
+            path: None,
+            timezone: None,
+        }
+    }
+
+    /// ファイルのパスからインスタンスを作成する
+    /// * `path` ファイルのパス
+    /// * `return` 新しいインスタンス
+    pub fn from_path(path: PathBuf) -> Self {
+        Self {
+            path: Some(path),
             timezone: None,
         }
     }
@@ -50,7 +60,13 @@ impl ICalendar {
     /// 改行されていない場合は新しい行として追加する
     /// 返り値は Vec<String> で、各要素は行の文字列
     fn read_lines(&self) -> Vec<String> {
-        let file = File::open(&self.path).unwrap();
+        let Some(ref path) = self.path else {
+            log::error!("No path specified");
+            return Vec::new();
+        };
+
+        let file = File::open(path)
+            .expect(&format!("Failed to open file: {}", path.display()));
         let reader = BufReader::new(file);
 
         let with_prefix = [b" ", b"\t"];
@@ -59,7 +75,7 @@ impl ICalendar {
         let mut contents = Vec::<Vec<u8>>::new();
 
         for result in reader.lines().map(
-            |line| line.unwrap()
+            |line| line.expect(&format!("Failed to read line."))
         ).collect::<Vec<String>>() {
             // 改行されている場合
             if with_prefix
@@ -70,7 +86,7 @@ impl ICalendar {
                     let line = strip_prefix
                         .iter()
                         .find_map(|&p| result.strip_prefix(p))
-                        .unwrap();
+                        .expect(&format!("Failed to strip prefix."));
                     last.extend(line.bytes());
                 }
             } else {
